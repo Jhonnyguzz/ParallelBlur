@@ -1,29 +1,29 @@
-# Authors:
+# Parallel Blur with C++ and CUDA
 
-- Jhonatan Javier Guzman - jhjguzmanri
-- Jonathan Martinez Chingate - jomartinezch
+## Set Up
 
-# Set Up
+Install gcc libopencv-dev and pkg-config on your Linux machine
 
 ## CUDA
 
 	sudo apt update
-	sudo apt install nvidia-cuda-toolkit
 	sudo apt install libopencv-dev
 	sudo apt install pkg-config
+	sudo apt install nvidia-cuda-toolkit
 
-# How to compile: Just GNU/Linux or WSL2
-
-**WARNING:** It is possible opencv and C++ Libraries in your machine are in different path to -I/usr/local/include	and -I/usr/local/include/opencv
+## How to compile (GNU/Linux or WSL2)
 
 ### How to compile secuencial
-	g++ -I/usr/local/include main.cpp -o main -I/usr/local/include/opencv -L/usr/local/lib -lopencv_calib3d -lopencv_contrib -lopencv_core -lopencv_features2d -lopencv_flann -lopencv_gpu -lopencv_highgui -lopencv_imgproc -lopencv_legacy -lopencv_ml -lopencv_nonfree -lopencv_objdetect -lopencv_ocl -lopencv_photo -lopencv_stitching -lopencv_superres -lopencv_ts -lopencv_video -lopencv_videostab -lrt -lpthread -lm -ldl
+
+	g++ main.cpp -o main `pkg-config --cflags --libs opencv4` -lpthread -lm
 
 ### How to compile parallel posix
-	g++ -I/usr/local/include mainposix.cpp -o mainposix -I/usr/local/include/opencv -L/usr/local/lib -lopencv_calib3d -lopencv_contrib -lopencv_core -lopencv_features2d -lopencv_flann -lopencv_gpu -lopencv_highgui -lopencv_imgproc -lopencv_legacy -lopencv_ml -lopencv_nonfree -lopencv_objdetect -lopencv_ocl -lopencv_photo -lopencv_stitching -lopencv_superres -lopencv_ts -lopencv_video -lopencv_videostab -lrt -lpthread -lm -ldl
+
+	g++ mainposix.cpp -o mainposix `pkg-config --cflags --libs opencv4` -lpthread -lm
 
 ### How to compile parallel OpenMP
-	g++ -I/usr/local/include -fopenmp mainopenmp.cpp -o mainopenmp -I/usr/local/include/opencv -L/usr/local/lib -lopencv_calib3d -lopencv_contrib -lopencv_core -lopencv_features2d -lopencv_flann -lopencv_gpu -lopencv_highgui -lopencv_imgproc -lopencv_legacy -lopencv_ml -lopencv_nonfree -lopencv_objdetect -lopencv_ocl -lopencv_photo -lopencv_stitching -lopencv_superres -lopencv_ts -lopencv_video -lopencv_videostab -lrt -lpthread -lm -ldl
+
+	g++ -fopenmp mainopenmp.cpp -o mainopenmp `pkg-config --cflags --libs opencv4` -lpthread -lm
 
 ### How to compile CUDA
 
@@ -50,20 +50,10 @@ Package object as shared library
 	g++ -shared blur_cuda.o -o libblurcuda.so `pkg-config --libs opencv4` -L/usr/local/cuda/lib64 -lcudart
 
 **WARNING:** Do not use -lopencv_nonfree in lab
-
-## Short way
-
-	g++ main.cpp -o main `pkg-config --cflags --libs opencv4` -lpthread -lm
-
-	g++ mainposix.cpp -o mainposix `pkg-config --cflags --libs opencv4` -lpthread -lm
-
-	g++ -fopenmp mainopenmp.cpp -o mainopenmp `pkg-config --cflags --libs opencv4` -lpthread -lm
-
-	nvcc -c maincuda.cu -o maincuda.o -diag-suppress 611 `pkg-config --cflags opencv4`
-	g++ maincuda.o -o maincuda `pkg-config --libs opencv4` -L/usr/local/cuda/lib64 -lcudart
 	
+## How to execute
 
-## How to execute secuencial
+### Secuencial
 
 Normal
 
@@ -73,7 +63,7 @@ With kernel parameter: By default kernel is 3, this value can be between 2 and 1
 
 	./main ../images/720.jpg 5
 
-## How to execute parallel posix	
+### How to execute parallel posix	
 
 Normal: By default kernel is 3 and threads 4
 
@@ -89,7 +79,7 @@ With kernel parameter and threads: By default threads is 4, this value can be 2,
 
 **WARNING:** If you want to specific number of threads, You must specific kernel size even if this value is default (3)
 
-## How to execute parallel OpenMP
+### How to execute parallel OpenMP
 
 Normal: By default kernel is 3 and threads 4
 
@@ -105,9 +95,13 @@ With kernel parameter and threads: By default threads is 4, this value can be 2,
 
 **WARNING:** If you want to specific number of threads, You must specific kernel size even if this value is default (3)
 
+### How to execute parallel CUDA
+
+Same as before =)
+
 ## Script
 
-In order to use script for execute you should change permissons
+In order to use script for execute you should change permissions
 
 	chmod +x ./script_ejecutar_todo.sh
 	chmod +x ./just_cuda.sh
