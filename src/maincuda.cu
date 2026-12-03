@@ -3,10 +3,10 @@
 #include <time.h>
 #include <fstream>
 #include <cuda_runtime.h>
+#include <string>
 #include <opencv2/opencv.hpp>
 
 using namespace cv;
-
 
 __global__ void blurEffect(int *R, int *G, int *B, int *RED, int *GREEN, int *BLUE, int size, int rows, int cols, int kernel, int NTHREADS)
 {
@@ -109,7 +109,7 @@ void randomFill(int *V, int row, int col){
   }
 }
 
-void checkError(string s,cudaError_t err){
+void checkError(std::string s, cudaError_t err){
 	if(err != cudaSuccess){
 		std::cout<<s<<" "<<cudaGetErrorString(err)<<std::endl;
 		exit(EXIT_FAILURE);
@@ -269,7 +269,7 @@ int main( int argc, char** argv )
 
   //write in file
   std::ofstream output;
-  output.open("maincudaResult.txt", std::ofstream::app | std::ofstream::out );
+  output.open("../results/maincudaResult.txt", std::ofstream::app | std::ofstream::out );
   output<< imageName <<", "<< radius << ", " << threadsPerBlock <<", "<< elapsed << std::endl;
   output.close();
 
@@ -299,7 +299,7 @@ int main( int argc, char** argv )
   delete h_BLUE;
 
   //write the blur image
-  imwrite( "blurimage.jpg", blur );
+  imwrite( "../images/blurimage.jpg", blur );
   //namedWindow( "Blur image", WINDOW_AUTOSIZE );
   //imshow( "Blur image", blur );
   waitKey(0);

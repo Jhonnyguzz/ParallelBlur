@@ -1,8 +1,8 @@
 #include <iostream>
-#include <stdlib.h>
 #include <time.h>
-#include <fstream>
 #include <opencv2/opencv.hpp>
+#include <fstream>
+#include "omp.h"
 
 using namespace cv;
 
@@ -13,29 +13,45 @@ int main( int argc, char** argv )
 	image = imread( imageName, IMREAD_COLOR );
 	if( !image.data )
 	{
-		std::cout<<" No image data \n ";
+		printf( " No image data \n " );
 		return -1;
 	}
 
 	Mat blur = image.clone();
-
-	int radius;
-
-	if(argv[2]==NULL || argc<3)
-		radius = 3;
-	else
-		radius = atoi(argv[2]);
 	
-	//always radius less than protect
+	int radius;
+	int NUM_THREADS;
+
+	if(argv[2]==NULL || argc<3) {
+		radius = 3;
+		NUM_THREADS = 4;
+		std::cout<<"Radius and NUM_THREADS are null"<<std::endl;
+	}
+	else {
+		radius = atoi(argv[2]);
+	}
+
+	if (argv[3]==NULL || argc<4) {
+		NUM_THREADS = 4;
+		std::cout<<"NUM_THREADS is null"<<std::endl;
+	}
+	else {
+		NUM_THREADS = atoi(argv[3]);
+	}
+
 	int protect = radius + 1;
+	//always radius less than protect, minimun value = 2
 
 	//take the time
 	struct timespec start, finish;
     double elapsed;
 
     clock_gettime(CLOCK_MONOTONIC, &start);
+    double start_omp_time = omp_get_wtime();
 
+	omp_set_num_threads(NUM_THREADS);
 
+	#pragma omp parallel for
 	for (int i = protect; i < image.rows - protect; ++i)
 	{
 		for (int j = protect; j < image.cols - protect; ++j)
@@ -62,14 +78,15 @@ int main( int argc, char** argv )
     elapsed = (finish.tv_sec - start.tv_sec);
     elapsed += (finish.tv_nsec - start.tv_nsec) / 1000000000.0;
 	std::cout<<"Time: "<< elapsed << std::endl;
+	std::cout<<"Omp Time: "<< omp_get_wtime() - start_omp_time << std::endl;
 
 	//write in file
 	std::ofstream output;
-    output.open("mainResult.txt", std::ofstream::app | std::ofstream::out );
-    output<< imageName <<", "<< radius << ", "<< elapsed << std::endl;
+    output.open("../results/mainopenmpResult.txt", std::ofstream::app | std::ofstream::out );
+    output<< imageName <<", "<< radius << ", " << NUM_THREADS <<", "<< elapsed << std::endl;
 	output.close();
 
-	imwrite( "blurimage.jpg", blur );
+	imwrite( "../images/blurimage.jpg", blur );
 	//namedWindow( "Blur image", WINDOW_AUTOSIZE );
 	//imshow( "Blur image", blur );
 	waitKey(0);

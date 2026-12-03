@@ -1,4 +1,7 @@
-/usr/local/cuda-7.5/bin/nvcc maincuda.cu -o maincuda `pkg-config --cflags --libs opencv`
+#!/bin/bash
+
+nvcc -c ../src/maincuda.cu -o ../build/maincuda.o -diag-suppress 611 `pkg-config --cflags opencv4`
+g++ ../build/maincuda.o -o ../build/maincuda `pkg-config --libs opencv4` -L/usr/local/cuda/lib64 -lcudart
 
 #CUDA
 
@@ -7,7 +10,7 @@ for n_thread in 48 96 144 192 256
 do
 	for(( radius=2 ; radius<=16 ; radius+=1 ))
 	do
-		./maincuda 720.jpg $radius $n_thread
+		../build/maincuda ../images/720.jpg $radius $n_thread
 	done
 done
 
@@ -16,7 +19,7 @@ for n_thread in 48 96 144 192 256
 do
 	for(( radius=2 ; radius<=16 ; radius+=1 ))
 	do
-		./maincuda 1080.jpg $radius $n_thread
+		../build/maincuda ../images/1080.jpg $radius $n_thread
 	done
 done
 
@@ -25,7 +28,7 @@ for n_thread in 144 192 256
 do
 	for(( radius=2 ; radius<=16 ; radius+=1 ))
 	do
-		./maincuda 4k.jpg $radius $n_thread
+		../build/maincuda ../images/4k.jpg $radius $n_thread
 	done
 done
 

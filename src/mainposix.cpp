@@ -65,6 +65,7 @@ void *blur_image(void *threadid) {
 			blur.at<Vec3b>(i,j)[2] = (image.at<Vec3b>(i+radius,j)[2] + image.at<Vec3b>(i-radius,j)[2] + image.at<Vec3b>(i,j+radius)[2] + image.at<Vec3b>(i,j-radius)[2])/4;
 		}
 	}
+	return nullptr;
 } 
 
 int main( int argc, char* argv[] )
@@ -124,11 +125,11 @@ int main( int argc, char* argv[] )
 
 	//write in file
 	std::ofstream output;
-    output.open("mainposixResult.txt", std::ofstream::app | std::ofstream::out );
+    output.open("../results/mainposixResult.txt", std::ofstream::app | std::ofstream::out );
     output<< imageName <<", "<< radius << ", " << NUM_THREADS <<", "<< elapsed << std::endl;
 	output.close();
 
-	cv::imwrite( "blurimage.jpg", blur );
+	cv::imwrite( "../images/blurimage.jpg", blur );
 	//cv::namedWindow( "Blur image", cv::WINDOW_AUTOSIZE );
 	//cv::imshow( "Blur image", blur );
 
