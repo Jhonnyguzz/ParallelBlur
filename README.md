@@ -39,6 +39,16 @@ Check the process in GPU
 
 	watch -n 0.5 nvidia-smi
 
+### CUDA Lib
+
+Create object
+
+	nvcc -c blur_cuda.cu -o blur_cuda.o -Xcompiler -fPIC -diag-suppress 611 `pkg-config --cflags opencv4`
+
+Package object as shared library
+
+	g++ -shared blur_cuda.o -o libblurcuda.so `pkg-config --libs opencv4` -L/usr/local/cuda/lib64 -lcudart
+
 **WARNING:** Do not use -lopencv_nonfree in lab
 
 ## Short way
@@ -103,6 +113,10 @@ In order to use script for execute you should change permissons
 	chmod +x ./just_cuda.sh
 
 Be sure the three cpp files are in the same folder with ./script_ejecutar_todo.sh
+
+## Interfaces
+
+There are interfaces for Python, C++ and Java, check each code to understand how it works and how to run =)
 
 ## Issues
 
